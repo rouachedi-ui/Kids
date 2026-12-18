@@ -73,7 +73,7 @@ function render(){
  $("nav").innerHTML=[["s","📅 الجدول"],["p","💰 المدفوعات"],["g","⚙️ الإعدادات"]].map(([k,t])=>`<button class="${pg==k?"on":""}" onclick="pg='${k}';editId=null;render()">${t}</button>`).join("");
  $("main").innerHTML=pg=="s"?vSched():pg=="p"?vPay():vSet();
  if(pg=="s"&&$("sj")){$("sj").onchange=()=>{$("sx").style.display=$("sj").value===""?"":"none"}}
- if(pg=="g")lv();
+ if(pg=="g"){lv();if($("sj"))$("sj").onchange=()=>{$("sx").style.display=$("sj").value===""?"":"none"}}
 }
 function noStu(){return `<div class="card empty">أضف تلميذاً أولاً من صفحة الإعدادات ⚙️<div class="row"><button class="btn main" onclick="pg='g';render()">فتح الإعدادات</button></div></div>`}
 function tabs(){return `<div class="tabs">`+D.students.map(s=>`<button class="tab ${s.id==cur?"on":""}" onclick="cur='${s.id}';editId=null;render()">${esc(s.name)}</button>`).join("")+`</div>`}
@@ -81,24 +81,7 @@ function vSched(){
  if(!D.students.length)return noStu();
  if(!stu(cur))cur=D.students[0].id;
  const s=stu(cur),td=new Date().getDay();
- let h=tabs()+`<div class="card"><b>${esc(s.name)}</b> — ${s.phase}، السنة ${s.year}</div>
- <div class="card"><h3>إضافة حصة</h3>
- <div class="row"><select id="d" onchange="selDay=+this.value">${DAYS.map((d,i)=>`<option value="${i}" ${i==selDay?"selected":""}>${d}</option>`).join("")}</select>
- <select id="t" onchange="tg()"><option value="m">مدرسة</option><option value="p">درس خصوصي</option></select></div>
- <div class="row"><select id="sj">${subs(s.phase).map(m=>`<option>${esc(m)}</option>`).join("")}<option value="">أخرى…</option></select><input id="sx" placeholder="اسم المادة" style="display:none"></div>
- <div class="row"><div style="flex:1"><label>من</label><input type="time" id="a" value="${selA}" onchange="selA=this.value"></div><div style="flex:1"><label>إلى</label><input type="time" id="b" value="${selB}" onchange="selB=this.value"></div></div>
- <input id="n" placeholder="الأستاذ / المكان (اختياري)" style="width:100%;margin-top:8px;display:none">
- <div id="er" class="err"></div>
- <div class="row"><button class="btn main" style="width:100%" onclick="addSlot()">إضافة</button></div></div>`;
- const es=editId?s.slots.find(x=>x.id==editId):null;
- if(es){
-  h+=`<div class="card"><h3>تعديل الحصة</h3>
-  <div class="row"><select id="ed">${DAYS.map((d,i)=>`<option value="${i}" ${i==es.d?"selected":""}>${d}</option>`).join("")}</select></div>
-  <div class="row"><input id="em" value="${esc(es.m)}" placeholder="اسم المادة"><input id="epx" placeholder="الأستاذ / المكان (اختياري)" value="${esc(es.n||"")}"></div>
-  <div class="row"><div style="flex:1"><label>من</label><input type="time" id="ea" value="${es.a}"></div><div style="flex:1"><label>إلى</label><input type="time" id="eb" value="${es.b}"></div></div>
-  <div id="eer" class="err"></div>
-  <div class="row"><button class="btn main" style="flex:1" onclick="saveSlotEdit()">حفظ التعديل</button><button class="btn" onclick="cancelSlotEdit()">إلغاء</button></div></div>`;
- }
+ let h=tabs()+`<div class="card"><b>${esc(s.name)}</b> — ${s.phase}، السنة ${s.year}</div>`;
  for(let i=0;i<7;i++){
   const L=s.slots.filter(x=>x.d==i).sort((p,q)=>p.a.localeCompare(q.a));
   h+=`<div class="day ${i==td?"t":""}">${DAYS[i]}${i==td?" · اليوم":""}</div>`;
@@ -108,12 +91,12 @@ function vSched(){
 }
 function dayRows(L){
  const sc=L.filter(x=>x.t!="p"),pv=L.filter(x=>x.t=="p");
- const cells=A=>A.map(x=>`<div class="cell ${editId==x.id?"editing":""}" onclick="editSlot('${x.id}')"><button class="x" onclick="event.stopPropagation();delSlot('${x.id}')">✕</button><b>${esc(x.m)}</b><small>${x.a}–${x.b}</small></div>`).join("");
+ const cells=A=>A.map(x=>`<div class="cell"><b>${esc(x.m)}</b><small>${x.a}–${x.b}</small></div>`).join("");
  const am=sc.filter(x=>x.a<"13:00"),pm=sc.filter(x=>x.a>="13:00");
  let h="";
  if(am.length)h+=`<div class="per"><div class="per-label">8 – 12</div><div class="cells">${cells(am)}</div></div>`;
  if(pm.length)h+=`<div class="per"><div class="per-label">13 – 17</div><div class="cells">${cells(pm)}</div></div>`;
- h+=pv.map(x=>`<div class="slot p"><div><b>${esc(x.m)} · درس خصوصي</b><small>${x.a} – ${x.b}${x.n?" · "+esc(x.n):""}</small></div><button class="x" onclick="delSlot('${x.id}')">✕</button></div>`).join("");
+ h+=pv.map(x=>`<div class="slot p"><div><b>${esc(x.m)} · درس خصوصي</b><small>${x.a} – ${x.b}${x.n?" · "+esc(x.n):""}</small></div></div>`).join("");
  return h||`<div class="empty">لا توجد حصص</div>`}
 function tg(){$("n").style.display=$("t").value=="p"?"":"none"}
 function err(t){const e=$("er");e.textContent="⚠️ "+t;e.style.display="block"}
@@ -127,7 +110,7 @@ function addSlot(){const s=stu(cur);const m=$("sj").value||$("sx").value.trim();
  const mn=t=>+t.slice(0,2)*60+ +t.slice(3),fm=n=>String(Math.floor(n/60)).padStart(2,"0")+":"+String(n%60).padStart(2,"0");
  const du=mn(b)-mn(a);selA=b;selB=fm(Math.min(mn(b)+du,1439));save();render()}
 function delSlot(id){const s=stu(cur);s.slots=s.slots.filter(x=>x.id!=id);if(editId==id)editId=null;save();render()}
-function editSlot(id){editId=id;render();const card=document.querySelector("#main .card:last-of-type");if(card)card.scrollIntoView({behavior:"smooth",block:"center"})}
+function editSlot(id){pg="g";editId=id;render();setTimeout(()=>window.scrollTo({top:document.body.scrollHeight,behavior:"smooth"}),0)}
 function cancelSlotEdit(){editId=null;render()}
 function saveSlotEdit(){
  const s=stu(cur),x=s&&s.slots.find(z=>z.id==editId);
@@ -163,11 +146,34 @@ function copyPrev(){const d=new Date(pm+"-01");d.setMonth(d.getMonth()-1);const 
  D.pay.filter(x=>x.ym==pv&&!D.pay.some(y=>y.ym==pm&&y.sid==x.sid&&y.m==x.m)).forEach(x=>D.pay.push({id:"y"+Date.now()+Math.random().toString(36).slice(2,6),sid:x.sid,ym:pm,m:x.m,price:x.price,paid:false}));save();render()}
 
 function vSet(){
+ let schedule="";
+ if(D.students.length){
+  if(!stu(cur))cur=D.students[0].id;
+  const s=stu(cur),es=editId?s.slots.find(x=>x.id==editId):null;
+  schedule=`<div class="card"><h3>📅 إدارة حصص الجدول</h3>
+  <div class="row"><select id="ss" onchange="cur=this.value;editId=null;render()">${D.students.map(x=>`<option value="${x.id}" ${x.id==cur?"selected":""}>${esc(x.name)}</option>`).join("")}</select></div>
+  ${es?`
+  <div class="row"><select id="ed">${DAYS.map((d,i)=>`<option value="${i}" ${i==es.d?"selected":""}>${d}</option>`).join("")}</select></div>
+  <div class="row"><input id="em" value="${esc(es.m)}" placeholder="اسم المادة"><input id="epx" placeholder="الأستاذ / المكان (اختياري)" value="${esc(es.n||"")}"></div>
+  <div class="row"><div style="flex:1"><label>من</label><input type="time" id="ea" value="${es.a}"></div><div style="flex:1"><label>إلى</label><input type="time" id="eb" value="${es.b}"></div></div>
+  <div id="eer" class="err"></div>
+  <div class="row"><button class="btn main" style="flex:1" onclick="saveSlotEdit()">حفظ التعديل</button><button class="btn" onclick="cancelSlotEdit()">إلغاء</button></div>`:`
+  <div class="row"><select id="d" onchange="selDay=+this.value">${DAYS.map((d,i)=>`<option value="${i}" ${i==selDay?"selected":""}>${d}</option>`).join("")}</select>
+  <select id="t" onchange="tg()"><option value="m">مدرسة</option><option value="p">درس خصوصي</option></select></div>
+  <div class="row"><select id="sj">${subs(s.phase).map(m=>`<option>${esc(m)}</option>`).join("")}<option value="">أخرى…</option></select><input id="sx" placeholder="اسم المادة" style="display:none"></div>
+  <div class="row"><div style="flex:1"><label>من</label><input type="time" id="a" value="${selA}" onchange="selA=this.value"></div><div style="flex:1"><label>إلى</label><input type="time" id="b" value="${selB}" onchange="selB=this.value"></div></div>
+  <input id="n" placeholder="الأستاذ / المكان (اختياري)" style="width:100%;margin-top:8px;display:none">
+  <div id="er" class="err"></div>
+  <div class="row"><button class="btn main" style="width:100%" onclick="addSlot()">إضافة الحصة</button></div>`}
+  ${DAYS.map((d,di)=>{const A=s.slots.filter(x=>x.d==di).sort((p,q)=>p.a.localeCompare(q.a));if(!A.length)return "";return `<div class="day">${d}</div>`+A.map(x=>`<div class="slot"><div><b>${esc(x.m)}${x.t=="p"?" · درس خصوصي":""}</b><small>${x.a} – ${x.b}${x.n?" · "+esc(x.n):""}</small></div><div class="row" style="margin:0"><button class="btn sm" onclick="editSlot('${x.id}')">تعديل</button><button class="x" onclick="delSlot('${x.id}')">حذف</button></div></div>`).join("")}).join("")}
+  </div>`;
+ }
  let h=`<div class="card"><h3>👦 تلميذ جديد</h3>
  <div class="row"><input id="nm" placeholder="اسم التلميذ"></div>
  <div class="row"><select id="ph" onchange="lv()">${Object.keys(LV).map(p=>`<option>${p}</option>`).join("")}</select><select id="yr"></select></div>
  <div class="row"><button class="btn main" style="width:100%" onclick="addStu()">حفظ التلميذ</button></div>
  ${D.students.map(s=>`<div class="slot"><div><b>${esc(s.name)}</b><small>${s.phase} · السنة ${s.year}</small></div><button class="btn sm" onclick="two(this,()=>delStu('${s.id}'))">حذف</button></div>`).join("")}</div>
+ ${schedule}
  <div class="card"><h3>📖 مواد إضافية</h3>
  <div class="row"><select id="ep">${Object.keys(LV).map(p=>`<option>${p}</option>`).join("")}</select><input id="en" placeholder="اسم المادة"></div>
  <div class="row"><button class="btn main" style="width:100%" onclick="addSub()">إضافة المادة</button></div>
