@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<title>جدول الأبناء</title>
+<title>حصة+</title>
 <meta name="claude:search" content="تطبيق عربي لجداول الأبناء الدراسية مع صفحة إعدادات لإضافة التلاميذ والمواد والمنبهات والثيم، وصفحة مدفوعات شهرية للدروس الخصوصية (المادة، الثمن، مسدد أو غير مسدد). أزرار زجاجية لامعة.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>
@@ -49,7 +49,7 @@ small,label{color:var(--mut);font-size:13px}small{display:block}
 </head>
 <body>
 <div id="ban" onclick="this.style.display='none'"></div>
-<h1 id="ttl">📚 جدول الأبناء</h1>
+<h1 id="ttl">📚 حصة+</h1>
 <div id="main"></div>
 <div class="nav" id="nav"></div>
 <script>
@@ -200,10 +200,10 @@ async function syncN(){const LN=window.Capacitor&&Capacitor.Plugins&&Capacitor.P
  try{const p=await LN.requestPermissions();if(p.display!=="granted")return;
  const q=await LN.getPending();if(q.notifications.length)await LN.cancel({notifications:q.notifications.map(n=>({id:n.id}))});
  const L=[];D.alarms.forEach(a=>{if(!a.k)a.k=1000+Math.floor(Math.random()*2e8);const[h,m]=a.t.split(":").map(Number);
-  (a.d.length?a.d:[0,1,2,3,4,5,6]).forEach(d=>L.push({id:a.k*8+d,title:"⏰ جدول الأبناء",body:a.l||a.t,schedule:{on:{weekday:d+1,hour:h,minute:m},allowWhileIdle:true}}))});
+  (a.d.length?a.d:[0,1,2,3,4,5,6]).forEach(d=>L.push({id:a.k*8+d,title:"⏰ حصة+",body:a.l||a.t,schedule:{on:{weekday:d+1,hour:h,minute:m},allowWhileIdle:true}}))});
  save();if(L.length)await LN.schedule({notifications:L})}catch(e){}}
 function ring(a){const b=$("ban");b.textContent="⏰ "+a.t+" "+(a.l||"تنبيه");b.style.display="block";try{navigator.vibrate&&navigator.vibrate([300,150,300])}catch(e){}
- try{if("Notification" in window&&Notification.permission=="granted")new Notification("جدول الأبناء",{body:a.l||a.t})}catch(e){}setTimeout(()=>b.style.display="none",15000)}
+ try{if("Notification" in window&&Notification.permission=="granted")new Notification("حصة+",{body:a.l||a.t})}catch(e){}setTimeout(()=>b.style.display="none",15000)}
 setInterval(()=>{const n=new Date(),t=String(n.getHours()).padStart(2,"0")+":"+String(n.getMinutes()).padStart(2,"0");
  D.alarms.forEach(a=>{const k=a.id+n.toDateString()+t;if(a.t==t&&(!a.d.length||a.d.includes(n.getDay()))&&!fired[k]){fired[k]=1;ring(a)}})},15000);
 render();syncN();
